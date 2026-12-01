@@ -31,6 +31,7 @@ const item = z
     english: z.array(z.number().int().min(0)).max(24).nullable().optional().describe("literal's chunk indexes in English order, or null"),
     moved: z.array(z.string().max(60)).max(8).optional(),
     natural: z.string().max(600).optional().describe("The sentence in natural English"),
+    also: z.array(z.string().max(600)).max(4).optional().describe("Other natural English lines it can mean as well, where its words are broad (Toki Pona \"mi suli\": natural \"I'm important.\", also [\"I'm tall.\"]); its English games take any of them"),
     wrong: z.array(z.string().max(600)).max(3).optional().describe("1 to 3 plausible wrong versions (Choose)"),
     gap: z.object({ word: z.string().max(60), options: z.array(z.union([z.string().max(60), z.object({ text: z.string().max(60), reading: z.string().max(120) })])).max(5), at: z.number().int().min(0).optional() }).optional().describe("The word to fill in, as written, among 2 to 5 options"),
     topic: z.string().max(48).optional(),

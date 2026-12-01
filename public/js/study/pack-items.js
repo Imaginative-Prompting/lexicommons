@@ -30,7 +30,7 @@ export const ITEM_LIMITS = {
 };
 
 // The order an item's fields are kept in, so an item says the same in JSON however it got here.
-const ITEM_ORDER = ["id", "copyOf", "topic", "concepts", "chunks", "text", "means", "reading", "words", "punct", "literal", "english", "moved", "wrong", "otherGender", "gap", "shapes", "sentence", "sentenceBack", "cloze", "extras", "tags"];
+const ITEM_ORDER = ["id", "copyOf", "topic", "concepts", "chunks", "text", "means", "alsoMeans", "reading", "words", "punct", "literal", "english", "moved", "wrong", "otherGender", "gap", "shapes", "sentence", "sentenceBack", "cloze", "extras", "tags"];
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 

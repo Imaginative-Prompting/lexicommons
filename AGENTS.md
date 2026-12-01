@@ -586,6 +586,11 @@ node scripts/test-other-gender.mjs [<app dir>]   # the same sentence for the oth
                                           # every word of the sentence known; from what's heard, still the very sentence; Thai, written without spaces, the same, and
                                           # its two Hello. sentences each right from the other's English; no game making tiles or choices of it (a scan of public/js,
                                           # then every lesson, Practice and game a starter plans); another copy's dir to see it fail on one from before (exit 0 = pass)
+node scripts/test-also-means.mjs [<app dir>]   # other lines a sentence can mean as well (a pack item's alsoMeans, your AI's also: Toki Pona's
+                                          # "mi suli", "I'm important." and "I'm tall."): the pack's check keeping them and refusing them every way they can be wrong;
+                                          # your AI's form carrying them there and back; What does it say? (lesson.js translateStep) taking each as right, every
+                                          # word of each among its tiles and never a stray that's one of them (200 seeds); placement's guess chance counting each;
+                                          # a sentence without them as before; another copy's dir to see it fail on one from before (exit 0 = pass)
 node scripts/test-russian-stress.mjs [<app dir>]   # Russian's stress marks (lang/ru.js readings "vowels", lang/readings.js stressProblem): a word's reading
                                           # the word exactly with one acute after its stressed vowel (молоко́, мо́йка), refused with none, two, on a
                                           # consonant, on a word of one syllable or written with ё, with other letters (a Latin o) or other marks (й kept as

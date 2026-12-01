@@ -14,7 +14,7 @@
 
 import { WORDS, contentLanguage, itemById } from "./content.js";
 import { pathLessons } from "./path.js";
-import { alsoAnswer, englishTiles, shownThing, translateStep, wordStep } from "./lesson.js";
+import { alsoAnswer, alsoMeansAnswers, beyondAll, englishTiles, shownThing, translateStep, wordStep } from "./lesson.js";
 import { isHeavy } from "./new-words.js";
 import { placementOn, placeSnapshot, restorePlace, setPlacement } from "./path-place.js";
 import { scriptOf } from "./script.js";
@@ -182,8 +182,9 @@ export function shortStep(unit, kind, random, avoid = new Set()) {
     const answer = englishTiles(item.means);
     if (answer.length < PLACEMENT.leastShort) continue;
     // Its bank as translateStep makes it, counted without making it (a block's stand-ins weigh every sentence of the unit): the English's
-    // tiles, the word-for-word reading's beyond them, and its strays.
-    const tiles = answer.length + beyondCount(alsoAnswer(item), answer) + (answer.length <= 3 ? 1 : 2);
+    // tiles, the word-for-word reading's and the pack's other lines' beyond them, and its strays.
+    const also = alsoAnswer(item);
+    const tiles = answer.length + beyondAll([...(also ? [also] : []), ...alsoMeansAnswers(item, also)], answer).length + (answer.length <= 3 ? 1 : 2);
     choices.push({ item, size: Math.max(letters(item) / 26, tiles / 8) });
   }
   const [one] = choices.sort((a, b) => a.size - b.size);
@@ -191,18 +192,6 @@ export function shortStep(unit, kind, random, avoid = new Set()) {
   avoid.add(one.item.id);
   const step = kind === "translate" ? translateStep(one.item, unit.sentences.map((sentence) => sentence.item), unit.words) : { kind: "arrange", mode: "dutch", skill: "read", item: one.item };
   return { ...step, placement: { unit: unit.n } };
-}
-// How many of `also`'s words `answer` hasn't (lesson.js beyond's count).
-function beyondCount(also, answer) {
-  if (!also) return 0;
-  const left = [...answer];
-  let more = 0;
-  for (const word of also) {
-    const at = left.indexOf(word);
-    if (at < 0) more++;
-    else left.splice(at, 1);
-  }
-  return more;
 }
 
 // ---------- the search ----------
@@ -279,7 +268,7 @@ function orderChance(tiles, answer) {
  */
 export function guessChance(step) {
   if (step.kind === "word") return 1 / Math.max(1, step.options?.length ?? 3);
-  if (step.kind === "translate") return Math.min(1, orderChance(step.tiles, step.answer) + (step.also ? orderChance(step.tiles, step.also) : 0));
+  if (step.kind === "translate") return Math.min(1, [step.answer, ...(step.also ? [step.also] : []), ...(step.alsoMeans ?? [])].reduce((sum, line) => sum + orderChance(step.tiles, line), 0));
   const words = step.item.words.map(([text]) => text);
   return orderChance([...words, "\u0000stray"], words);
 }

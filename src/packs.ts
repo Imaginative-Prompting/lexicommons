@@ -750,7 +750,7 @@ function withoutStandIns(errors: Problem[], conversion: Problem[]): Problem[] {
  */
 function inTheirTerms(problems: Problem[], place: (index: number) => number | null): Problem[] {
   // Your AI writes natural and patterns where a pack keeps means and concepts (pack-authoring.js).
-  const rewrite = (value: string) => value.replace(/items\[(\d+)\]/g, (_, n) => (place(Number(n)) === null ? `the pack's items[${n}]` : `items[${place(Number(n))}]`)).replace(/\.means\b/g, ".natural").replace(/\.concepts\b/g, ".patterns");
+  const rewrite = (value: string) => value.replace(/items\[(\d+)\]/g, (_, n) => (place(Number(n)) === null ? `the pack's items[${n}]` : `items[${place(Number(n))}]`)).replace(/\.alsoMeans\b/g, ".also").replace(/\.means\b/g, ".natural").replace(/\.concepts\b/g, ".patterns");
   return problems.map((p) => ({ at: rewrite(p.at), message: rewrite(p.message) }));
 }
 
