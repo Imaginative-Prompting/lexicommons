@@ -33,7 +33,7 @@
 //     concepts  the grammar it's an example of (p:<id>); chunks: the fixed phrase it is (c:<id>)
 //     text      what you're learning, as written. With words, it's those words joined as the language joins them, then punct
 //     means     what it means, in natural `from`
-//     alsoMeans other lines in `from` it can mean as well, each as natural as means (1 to 4): where its words are broad, as Toki
+//     alsoMeans other lines in `from` it can mean as well, each as natural as means (1 to 4, 12 words at most each): where its words are broad, as Toki
 //               Pona's are ("mi suli": "I'm important." and "I'm tall."). A game that asks for its English takes any of them
 //     reading, sentence, sentenceBack, cloze   what a plain item may carry: pack-items.js has them
 //     words     the sentence's words in the pack's language, each [text, lemma?, reading?]: a word as written, with its
@@ -130,6 +130,7 @@ export const PACK_LIMITS = {
   sentence: ITEM_LIMITS.side, // characters in a text, a means or a wrong version
   wrong: 3,
   alsoMeans: 4, // other lines an item can mean
+  alsoMeansWords: 12, // words in one of them (each word a tile in What does it say?'s bank)
   options: 5,
   moved: 8,
   unitsPerItem: 4, // patterns, and chunks, on one item
@@ -525,7 +526,15 @@ function checkItem(value, i, ctx, r) {
   // Compared as the games compare them: words only, in any case, so one that's means again with other punctuation is caught.
   if (value.alsoMeans !== undefined) {
     const aat = `${at}.alsoMeans`;
-    const also = r.list(value.alsoMeans, aat, PACK_LIMITS.alsoMeans, { min: 1 }).map((line, l) => r.text(line, `${aat}[${l}]`, PACK_LIMITS.sentence, { required: true }));
+    // Each line is an answer built from tiles, every word of it in the bank: a line with no words would be an empty answer, and a long one
+    // would bury the sentence's own English under its tiles.
+    const also = r.list(value.alsoMeans, aat, PACK_LIMITS.alsoMeans, { min: 1 }).map((line, l) => {
+      const text = r.text(line, `${aat}[${l}]`, PACK_LIMITS.sentence, { required: true });
+      if (text === undefined) return undefined;
+      if (!HAS_ALNUM.test(text)) return void r.error(`${aat}[${l}]`, `${name}: one of its other meanings has no words.`);
+      if (englishKey(text).split(" ").length > PACK_LIMITS.alsoMeansWords) return void r.error(`${aat}[${l}]`, `${name}: one of its other meanings has more than ${PACK_LIMITS.alsoMeansWords} words.`);
+      return text;
+    });
     if (!item.means) r.error(aat, `${name}: its other meanings go beside the sentence's own English, which it hasn't got.`);
     else if (also.some((line) => line && englishKey(line) === englishKey(item.means))) r.error(aat, `${name}: one of its other meanings repeats the sentence's own English; give only the other lines it can mean.`);
     else if (new Set(also.map((line) => line && englishKey(line))).size !== also.length) r.error(aat, `${name}: one of its other meanings is there twice.`);
@@ -811,7 +820,7 @@ export function* checkPackSteps(given, { installed: others_ = [] } = {}) {
     // would otherwise split one item into two texts under one id. Where the source isn't here, it's taken as it says.
     // A copy into another learner language (its pack's from isn't the source's: the English starter's copies, one per
     // language a learner speaks, 6 Nov 2026) carries the sentence as it is and says it in its own language: its means,
-    // literal line, natural-order line and moved words are its own, and everything else is the source's.
+    // other meanings, literal line, natural-order line and moved words are its own, and everything else is the source's.
     if (item.copyOf) {
       const source = others.find((pack) => pack.id === item.copyOf);
       const original = source ? (source.items ?? []).find((one) => one?.id === item.id) : undefined;
@@ -819,7 +828,7 @@ export function* checkPackSteps(given, { installed: others_ = [] } = {}) {
       const across = Boolean(source) && plain(source.from) !== from;
       const carried = (one) => JSON.stringify(across ? Object.fromEntries(Object.entries(one).filter(([key]) => !SIDE_FIELDS.has(key))) : one);
       if (source && !original) r.error(`items[${i}].copyOf`, `${at}: it's a copy from ${copyOf}, which has no item ${item.id}.`);
-      else if (original && carried(orderedItem(original)) !== carried(copied)) r.error(`items[${i}].copyOf`, `${at}: it isn't ${copyOf}'s item ${item.id} as it is now; a copy is carried unchanged${across ? ", but for what it says in its own learner language (means, literal, english, moved)" : ""} (or leave out copyOf, and it's an item of its own).`);
+      else if (original && carried(orderedItem(original)) !== carried(copied)) r.error(`items[${i}].copyOf`, `${at}: it isn't ${copyOf}'s item ${item.id} as it is now; a copy is carried unchanged${across ? ", but for what it says in its own learner language (means, alsoMeans, literal, english, moved)" : ""} (or leave out copyOf, and it's an item of its own).`);
     }
     // Two sentences the same is a slip. Two plain items may share a text and mean different things (bank, bank).
     if (item.words) {

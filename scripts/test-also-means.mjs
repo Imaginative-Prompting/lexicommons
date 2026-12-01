@@ -66,6 +66,9 @@ await test("the pack's check refuses alsoMeans every way it can be wrong", () =>
     ["not text", (it) => (it.alsoMeans = [{ text: "One coffee, thanks." }])],
     ["too many", (it) => (it.alsoMeans = Array.from({ length: PACK_LIMITS.alsoMeans + 1 }, (_, i) => `Coffee number ${i + 1}.`))],
     ["too long", (it) => (it.alsoMeans = ["a".repeat(PACK_LIMITS.sentence + 1)])],
+    ["no words", (it) => (it.alsoMeans = ["…"])],
+    ["only marks", (it) => (it.alsoMeans = ["?!"])],
+    ["too many words", (it) => (it.alsoMeans = [Array.from({ length: PACK_LIMITS.alsoMeansWords + 1 }, () => "coffee").join(" ")])],
   ];
   for (const [what, mutate] of ways) {
     const result = checked(mutate);
@@ -118,7 +121,11 @@ await test("no stray is a word of its other lines, on any seed (a stray could ot
     const step = translateStep(it, [it, ...others], []);
     const own = new Set([...step.answer, ...step.alsoMeans.flat()]);
     const strays = [...step.tiles];
-    for (const word of [...step.answer, "tall", "big"]) strays.splice(strays.indexOf(word), 1);
+    for (const word of [...step.answer, "tall", "big"]) {
+      const at = strays.indexOf(word);
+      assert(at >= 0, `seed ${n}: "${word}" isn't in the bank: ${step.tiles.join(" ")}`);
+      strays.splice(at, 1);
+    }
     for (const word of strays) assert(!["tall", "big"].includes(word) && !own.has(word), `seed ${n}: stray "${word}" in ${step.tiles.join(" ")}`);
     seen += strays.length;
   }

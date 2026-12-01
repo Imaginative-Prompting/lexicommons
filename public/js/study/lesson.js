@@ -231,7 +231,7 @@ function beyond(also, answer) {
 
 /**
  * The other lines its pack says a sentence can mean (alsoMeans: "I'm tall" beside "I'm important" for Toki Pona's "mi suli"), as tiles:
- * each another answer its English game takes. Without one that's its English, or `also`, again in the same words (in any case).
+ * each another answer its English game takes. Without one that's its English, or `also`, again in the same words (in any case), or one with no words.
  */
 export function alsoMeansAnswers(item, also = alsoAnswer(item)) {
   const keyOf = (tiles) => tiles.join(" ").toLocaleLowerCase();
@@ -239,7 +239,7 @@ export function alsoMeansAnswers(item, also = alsoAnswer(item)) {
   const out = [];
   for (const tiles of (item.alsoMeans ?? []).map(englishTiles)) {
     const key = keyOf(tiles);
-    if (seen.has(key)) continue;
+    if (!tiles.length || seen.has(key)) continue;
     seen.add(key);
     out.push(tiles);
   }

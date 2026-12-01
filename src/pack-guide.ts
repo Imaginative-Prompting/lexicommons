@@ -313,7 +313,7 @@ Worth giving:
 - moved: the sentence's words, as written, that sit where English wouldn't put them (the app highlights them), ${PACK_LIMITS.moved} at most.
 - topic: one of the pack's topics (declare it in topics, in the same call).
 - id: made from the sentence when you leave it out. It stays with the sentence for good, since their progress points to it; update_items needs it.
-- also: 1 to ${PACK_LIMITS.alsoMeans} other natural English lines the sentence can mean just as well, where its words are broad (Toki Pona's "mi suli" is "I'm important." and "I'm tall."): ["I'm tall."]. Building its English from tiles, any of them is right, and their words are among the tiles. Only for meanings as good as natural, never a looser wording of it.
+- also: 1 to ${PACK_LIMITS.alsoMeans} other natural English lines (${PACK_LIMITS.alsoMeansWords} words at most each) the sentence can mean just as well, where its words are broad (Toki Pona's "mi suli" is "I'm important." and "I'm tall."): ["I'm tall."]. Building its English from tiles, any of them is right, and their words are among the tiles. Only for meanings as good as natural, never a looser wording of it.
 - otherGender: where the sentence is said differently by the other gender, or to them (Portuguese Obrigado / Obrigada; Spanish ¿Estás listo? / ¿Estás lista?): { "text": that sentence, "gender": "f" or "m" (whose it is), "who": "speaker" (they say it) or "listener" (it's said to them) }. From the English, it's right too, and the answer names it:
 ${block(OTHER_GENDER)}
 - shapes: how its rule is drawn (below).
