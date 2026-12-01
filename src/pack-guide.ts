@@ -235,6 +235,8 @@ export const REFUSALS: { id: string; says: string; fix: string }[] = [
   { id: "same-id", says: "another item in the pack has this id", fix: "Give each sentence its own id, or leave id out." },
   { id: "other-who", says: "otherGender.who must be", fix: 'who is "speaker" (they say it) or "listener" (it\'s said to them).' },
   { id: "other-same", says: "otherGender.text is the sentence itself", fix: "otherGender.text is the other gender's sentence, which differs." },
+  { id: "also-same", says: "one of its other meanings repeats the sentence's own English", fix: "also lists only other lines it can mean; natural is already taken (case and punctuation don't count)." },
+  { id: "also-distinct", says: "one of its other meanings is there twice", fix: "Give each other meaning once." },
   { id: "words-missing", says: "is written without spaces, so give the sentence's words", fix: "In Japanese, Chinese and the like, give words: the sentence's words in order." },
   { id: "words-join", says: "words, joined, give", fix: "Joined with nothing between them, words must be the sentence without its end punctuation." },
   { id: "words-spaced", says: "words is only for a language written without spaces", fix: "Leave words out: the sentence is split at its spaces." },
@@ -311,6 +313,7 @@ Worth giving:
 - moved: the sentence's words, as written, that sit where English wouldn't put them (the app highlights them), ${PACK_LIMITS.moved} at most.
 - topic: one of the pack's topics (declare it in topics, in the same call).
 - id: made from the sentence when you leave it out. It stays with the sentence for good, since their progress points to it; update_items needs it.
+- also: 1 to ${PACK_LIMITS.alsoMeans} other natural English lines the sentence can mean just as well, where its words are broad (Toki Pona's "mi suli" is "I'm important." and "I'm tall."): ["I'm tall."]. Building its English from tiles, any of them is right, and their words are among the tiles. Only for meanings as good as natural, never a looser wording of it.
 - otherGender: where the sentence is said differently by the other gender, or to them (Portuguese Obrigado / Obrigada; Spanish ¿Estás listo? / ¿Estás lista?): { "text": that sentence, "gender": "f" or "m" (whose it is), "who": "speaker" (they say it) or "listener" (it's said to them) }. From the English, it's right too, and the answer names it:
 ${block(OTHER_GENDER)}
 - shapes: how its rule is drawn (below).

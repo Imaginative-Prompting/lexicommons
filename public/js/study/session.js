@@ -1222,8 +1222,9 @@ function startSession(host, mode, arg, { onExit, onRestart, entrance = "up", try
       const speak = voice.hearsItem(item) ? ui.speakButton((options) => voice.speakItem(item, options), { label: "Play the sentence" }) : null;
       question = el("div", { part: "translate-line" }, speak, line);
       current.playFirst = speak && settings.listening.cards ? () => speak.lxPlay?.() : null;
-      // The word-for-word English is right too where the planner judged it so (step.also, its words among the tiles).
-      game = ui.arrange(shuffled(step.tiles, item.id), step.answer, { onCheck: answered, ...tileSounds(false), also: step.also?.length ? [step.also] : [], lang: learningFrom(), checkButton: false });
+      // The word-for-word English is right too where the planner judged it so (step.also), and so is each other line the pack says it can
+      // mean (step.alsoMeans): their words are among the tiles.
+      game = ui.arrange(shuffled(step.tiles, item.id), step.answer, { onCheck: answered, ...tileSounds(false), also: [...(step.also?.length ? [step.also] : []), ...(step.alsoMeans ?? [])], lang: learningFrom(), checkButton: false });
       game.lxOnChange = () => fit();
       answerOf = ({ placed }) => placed && placed.join(" ");
       english = null;

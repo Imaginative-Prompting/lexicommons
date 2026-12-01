@@ -1550,7 +1550,13 @@ test("own languages: withOwnLanguage takes the language out again even when what
 test("own languages: a proof checked under rules 15 still holds (rules 16 only add languageDef, which no pack checked before can carry)", () => {
   const pack = checked(copy(BUILT_IN[0]));
   const proof = { ...checkedProof(pack, "v1"), checks: 15 };
-  ok(PACK_CHECKS === 16 && proofHolds(proof, pack, "v1"), "a 15 proof doesn't hold");
+  ok(PACK_CHECKS >= 16 && proofHolds(proof, pack, "v1"), "a 15 proof doesn't hold");
+});
+
+test("alsoMeans: a proof checked under rules 16 still holds (rules 17 only add alsoMeans, which no pack checked before can carry)", () => {
+  const pack = checked(copy(BUILT_IN[0]));
+  const proof = { ...checkedProof(pack, "v1"), checks: 16 };
+  ok(PACK_CHECKS === 17 && proofHolds(proof, pack, "v1"), "a 16 proof doesn't hold");
 });
 
 console.log(`\n${passed}/${passed + failed} passed`);

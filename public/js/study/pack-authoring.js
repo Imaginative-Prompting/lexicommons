@@ -3,7 +3,7 @@
 // device (applying it, then checking it again as savePack does) apply a change with the same code.
 //
 // The form your AI writes an item in names things for what they are, in any language:
-//   { id?, sentence, words?, lemmas?, readings?, literal, english?, moved?, natural, wrong, gap: { word, options, at? },
+//   { id?, sentence, words?, lemmas?, readings?, literal, english?, moved?, natural, also?, wrong, gap: { word, options, at? },
 //     topic?, patterns?, chunks? }
 //   sentence  the sentence as written, its end punctuation included ("Ich habe gestern ein Buch gelesen.")
 //   words     in a language written without spaces (Japanese, Chinese), the sentence's words in order: joined, they're
@@ -23,8 +23,10 @@
 //             { text, reading } in a language that shows readings); at: its position (0 = the first word) when it's in
 //             the sentence more than once
 //   id        optional: made from the sentence when left out
+//   also      optional: other natural English lines the sentence can mean as well, where its words are broad ("mi suli":
+//             natural "I'm important.", also ["I'm tall."]); its English games take any of them
 // The rest are pack-format.js's own. Stored, the sentence becomes text, words ([word, lemma?, reading?] each) and punct, natural
-// becomes means, patterns concepts, and gap an index.
+// becomes means, also alsoMeans, patterns concepts, and gap an index.
 //
 // A change (what the Worker queues and the device applies):
 //   { kind: "create", pack }                       a new pack, checked whole
@@ -169,6 +171,7 @@ export function storedItem(input, { language, taken = new Set() } = {}) {
   item.english = input.english ?? null;
   item.moved = input.moved ?? [];
   item.means = input.natural;
+  if (input.also !== undefined) item.alsoMeans = input.also;
   item.wrong = input.wrong;
   // The same sentence for the other gender, as given: pack-format.js checkPack holds it to { text, gender, who }.
   if (input.otherGender !== undefined) item.otherGender = input.otherGender;
@@ -260,6 +263,7 @@ export function authoringItem(item, language) {
     english: item.english ?? null,
     ...(item.moved?.length ? { moved: item.moved } : {}),
     natural: item.means,
+    ...(item.alsoMeans?.length ? { also: [...item.alsoMeans] } : {}),
     wrong: item.wrong,
     ...(item.gap ? { gap: { word: gapWord, options: item.gap.options, ...(repeated ? { at: item.gap.index } : {}) } } : {}),
     ...(item.topic ? { topic: item.topic } : {}),

@@ -213,6 +213,8 @@ await test("every refusal the pack guide lists: planted, refused, saying what th
     "same-id": () => packs("check_items", { language: "nl", items: [clone(SMALLEST.items[0]), { ...clone(SMALLEST.items[0]), sentence: "Ik drink thee.", lemmas: { Ik: "ik", drink: "drinken" } }].map((one) => ({ ...one, id: "same" })) }),
     "other-who": () => es((it) => ((it.otherGender.who = "both"), it)),
     "other-same": () => es((it) => ((it.otherGender.text = it.sentence), it)),
+    "also-same": () => check((it) => ((it.also = [`${it.natural.replace(/[.!?]$/, "")}!`]), it)),
+    "also-distinct": () => check((it) => ((it.also = ["Tomorrow our train goes at nine.", "tomorrow our train goes at nine"]), it)),
     "words-missing": () => ja((it) => (delete it.words, it)),
     "words-join": () => ja((it) => ((it.words = ["私", "は", "駅", "へ", "行きます"]), it)),
     "words-spaced": () => check((it) => ((it.words = ["Morgen", "vertrekt"]), it)),

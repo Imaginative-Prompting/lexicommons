@@ -229,13 +229,39 @@ function beyond(also, answer) {
   });
 }
 
+/**
+ * The other lines its pack says a sentence can mean (alsoMeans: "I'm tall" beside "I'm important" for Toki Pona's "mi suli"), as tiles:
+ * each another answer its English game takes. Without one that's its English, or `also`, again in the same words (in any case).
+ */
+export function alsoMeansAnswers(item, also = alsoAnswer(item)) {
+  const keyOf = (tiles) => tiles.join(" ").toLocaleLowerCase();
+  const seen = new Set([englishTiles(item.means), ...(also ? [also] : [])].map(keyOf));
+  const out = [];
+  for (const tiles of (item.alsoMeans ?? []).map(englishTiles)) {
+    const key = keyOf(tiles);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(tiles);
+  }
+  return out;
+}
+
+/** The words every one of `lines` needs beyond `answer`'s, for the bank: a word as many times as one line needs it, never more. */
+export function beyondAll(lines, answer) {
+  const extra = [];
+  for (const line of lines) extra.push(...beyond(line, [...answer, ...extra]));
+  return extra;
+}
+
 export function translateStep(item, sentences, pool, { news = [] } = {}) {
   const answer = englishTiles(item.means);
-  // Read word for word, the sentence's English can be right too: its words go in the bank, and strays never repeat them.
+  // Read word for word, the sentence's English can be right too, and so can each other line its pack says it can mean: their words go in
+  // the bank, and strays never repeat them (a stray could otherwise make one of them, and a right answer would be marked wrong).
   const also = alsoAnswer(item);
-  const extra = also ? beyond(also, answer) : [];
+  const alsoMeans = alsoMeansAnswers(item, also);
+  const extra = beyondAll([...(also ? [also] : []), ...alsoMeans], answer);
   const stray = strayEnglish([...answer, ...extra], sentences, pool, item.id, answer.length <= 3 ? 1 : 2);
-  return { kind: "translate", item, answer, ...(also ? { also } : {}), tiles: mixed([...answer.map((word, i) => `${i}|${word}`), ...extra.map((word, i) => `a${i}|${word}`), ...stray.map((word, i) => `s${i}|${word}`)], item.id).map((key) => key.slice(key.indexOf("|") + 1)), skill: "read", ...(news.length ? { news, isNew: true, meaning: "new" } : {}) };
+  return { kind: "translate", item, answer, ...(also ? { also } : {}), ...(alsoMeans.length ? { alsoMeans } : {}), tiles: mixed([...answer.map((word, i) => `${i}|${word}`), ...extra.map((word, i) => `a${i}|${word}`), ...stray.map((word, i) => `s${i}|${word}`)], item.id).map((key) => key.slice(key.indexOf("|") + 1)), skill: "read", ...(news.length ? { news, isNew: true, meaning: "new" } : {}) };
 }
 
 // Every word some lesson on the path teaches, per path (pathLessons keeps one array until the content changes).

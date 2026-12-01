@@ -33,6 +33,8 @@
 //     concepts  the grammar it's an example of (p:<id>); chunks: the fixed phrase it is (c:<id>)
 //     text      what you're learning, as written. With words, it's those words joined as the language joins them, then punct
 //     means     what it means, in natural `from`
+//     alsoMeans other lines in `from` it can mean as well, each as natural as means (1 to 4): where its words are broad, as Toki
+//               Pona's are ("mi suli": "I'm important." and "I'm tall."). A game that asks for its English takes any of them
 //     reading, sentence, sentenceBack, cloze   what a plain item may carry: pack-items.js has them
 //     words     the sentence's words in the pack's language, each [text, lemma?, reading?]: a word as written, with its
 //               punctuation; its dictionary form if it's a word to learn (null when it has a reading but isn't one); and, in a
@@ -114,7 +116,7 @@ export function upgradeChange(change) {
  * scripts/test-packs.mjs fingerprints the check's code and fails until it's bumped and the fingerprint in
  * scripts/fixtures/pack-checks.json is updated. Every stored pack is then checked in full once more, at its next start.
  */
-export const PACK_CHECKS = 16; // 16: a pack in a language of its own (languageDef, 12 Nov 2026); 15: a pack's teaches: "script" (8 Nov 2026); 14: a Russian word's stress mark as its reading (8 Nov 2026); 13: an item's otherGender (8 Nov 2026); 12: a copy into another learner language says its own means (6 Nov 2026); 2: a pack's own patterns as <pack id>.<id>, and same (2 Nov 2026); 3: lessons (4 Nov 2026); 4: a lesson word's article (4 Nov 2026); 5: plain cards (4 Nov 2026); 6: a lesson word's picture, and a phrase's readings (4 Nov 2026); 7: units, and a lesson's theme (4 Nov 2026); 8: version 2, one kind of item (5 Nov 2026); 9: extras and tags on a plain item (5 Nov 2026); 10: an item's shapes (5 Nov 2026); 11: an item's copyOf (5 Nov 2026)
+export const PACK_CHECKS = 17; // 17: an item's alsoMeans (1 Dec 2026); 16: a pack in a language of its own (languageDef, 12 Nov 2026); 15: a pack's teaches: "script" (8 Nov 2026); 14: a Russian word's stress mark as its reading (8 Nov 2026); 13: an item's otherGender (8 Nov 2026); 12: a copy into another learner language says its own means (6 Nov 2026); 2: a pack's own patterns as <pack id>.<id>, and same (2 Nov 2026); 3: lessons (4 Nov 2026); 4: a lesson word's article (4 Nov 2026); 5: plain cards (4 Nov 2026); 6: a lesson word's picture, and a phrase's readings (4 Nov 2026); 7: units, and a lesson's theme (4 Nov 2026); 8: version 2, one kind of item (5 Nov 2026); 9: extras and tags on a plain item (5 Nov 2026); 10: an item's shapes (5 Nov 2026); 11: an item's copyOf (5 Nov 2026)
 
 export const PACK_LIMITS = {
   items: ITEM_LIMITS.items, // items in one pack
@@ -127,6 +129,7 @@ export const PACK_LIMITS = {
   chunkText: 60,
   sentence: ITEM_LIMITS.side, // characters in a text, a means or a wrong version
   wrong: 3,
+  alsoMeans: 4, // other lines an item can mean
   options: 5,
   moved: 8,
   unitsPerItem: 4, // patterns, and chunks, on one item
@@ -166,8 +169,8 @@ const LEMMA = { lower: /^[\p{Ll}\u02BB\u02BC](?:[\p{Ll}\p{M}\u02BB\u02BC'’ -]|
 const HAS_ALNUM = /[\p{L}\p{N}]/u;
 const PACK_FIELDS = new Set(["format", "version", "id", "name", "about", "language", "languageDef", "from", "copiedFrom", "teaches", "topics", "words", "readings", "chunks", "patterns", "items", "lessons", "units"]);
 // An item's fields in the learner's language: what a copy into another learner language says in its own (copyOf).
-const SIDE_FIELDS = new Set(["means", "literal", "english", "moved"]);
-const ITEM_FIELDS = new Set(["id", "copyOf", "topic", "concepts", "chunks", "text", "means", "reading", "words", "punct", "literal", "english", "moved", "wrong", "otherGender", "gap", "shapes", "sentence", "sentenceBack", "cloze", "extras", "tags"]);
+const SIDE_FIELDS = new Set(["means", "alsoMeans", "literal", "english", "moved"]);
+const ITEM_FIELDS = new Set(["id", "copyOf", "topic", "concepts", "chunks", "text", "means", "alsoMeans", "reading", "words", "punct", "literal", "english", "moved", "wrong", "otherGender", "gap", "shapes", "sentence", "sentenceBack", "cloze", "extras", "tags"]);
 
 const isObject = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 // A field as text, never coerced: JSON can carry an object whose toString is null, which String() throws on.
@@ -197,6 +200,9 @@ export const shownItem = (item, lang) =>
 
 /** A sentence as two sentences are compared: lower case, with its spacing and accents as written. */
 export const sameText = (a, b) => cleanText(a).toLowerCase() === cleanText(b).toLowerCase();
+
+/** A line of English as the games compare it (study/lesson.js englishTiles): its words, in lower case, without punctuation. */
+const englishKey = (line) => cleanText(line).replace(/[.,!?;:…"“”]/g, "").split(/\s+/).filter(Boolean).join(" ").toLowerCase();
 
 /** What joins a language's words: a space, or nothing (Japanese, Chinese). A language Lexicommons doesn't know: a space. */
 export const separatorOf = (language) => (typeof language === "string" && Object.hasOwn(LANGUAGES, language) ? LANGUAGES[language].separator : " ");
@@ -229,9 +235,10 @@ export function checkRulesOf(language) {
 // Rules 15 only add a pack's teaches, which a pack checked before can't have (the field was dropped), so a proof under 14 still holds.
 // Rules 14 only let a Russian word carry its stress mark as a reading, which a Russian pack checked before can't have (a reading was refused),
 // and change no other language's, so a proof under 13 still holds (a Russian pack's proof names Russian's rules, which changed: it's checked again).
+// Rules 17 only add an item's alsoMeans, which a pack checked before can't have (the field was dropped), so a proof under 16 still holds.
 // Rules 16 only add a pack's languageDef (a language Lexicommons doesn't list), which a pack checked before can't have (the field was dropped,
 // and its language was refused), so a proof under 15 still holds.
-const proofStillGood = (checks, pack) => checks === PACK_CHECKS || checks === 15 || checks === 14 || checks === 13 || checks === 12 || checks === 11 || checks === 10 || checks === 9 || checks === 8 || checks === 7 || ((checks === 5 || checks === 6) && pack?.lessons === undefined) || ((checks === 3 || checks === 4) && pack?.cards === undefined && pack?.lessons === undefined);
+const proofStillGood = (checks, pack) => checks === PACK_CHECKS || checks === 16 || checks === 15 || checks === 14 || checks === 13 || checks === 12 || checks === 11 || checks === 10 || checks === 9 || checks === 8 || checks === 7 || ((checks === 5 || checks === 6) && pack?.lessons === undefined) || ((checks === 3 || checks === 4) && pack?.cards === undefined && pack?.lessons === undefined);
 
 /** What a public pack fully checked at a version is kept with: the rules it passed under, and that version. */
 export const checkedProof = (pack, version) => ({ checks: PACK_CHECKS, rules: checkRulesOf(pack?.language), version });
@@ -512,6 +519,17 @@ function checkItem(value, i, ctx, r) {
     item.wrong = r.list(value.wrong, `${at}.wrong`, PACK_LIMITS.wrong, { min: 1 }).map((wrong, w) => r.text(wrong, `${at}.wrong[${w}]`, PACK_LIMITS.sentence, { required: true }));
     if (item.text && item.wrong.some((wrong) => wrong && sameText(wrong, item.text))) r.error(`${at}.wrong`, `${name}: a wrong version is the sentence itself.`);
     if (new Set(item.wrong.map((wrong) => wrong?.toLowerCase())).size !== item.wrong.length) r.error(`${at}.wrong`, `${name}: the wrong versions must all be different.`);
+  }
+
+  // Other lines it can mean as well ("I'm tall." beside "I'm important." for Toki Pona's "mi suli"), each another answer its English games take.
+  // Compared as the games compare them: words only, in any case, so one that's means again with other punctuation is caught.
+  if (value.alsoMeans !== undefined) {
+    const aat = `${at}.alsoMeans`;
+    const also = r.list(value.alsoMeans, aat, PACK_LIMITS.alsoMeans, { min: 1 }).map((line, l) => r.text(line, `${aat}[${l}]`, PACK_LIMITS.sentence, { required: true }));
+    if (!item.means) r.error(aat, `${name}: its other meanings go beside the sentence's own English, which it hasn't got.`);
+    else if (also.some((line) => line && englishKey(line) === englishKey(item.means))) r.error(aat, `${name}: one of its other meanings repeats the sentence's own English; give only the other lines it can mean.`);
+    else if (new Set(also.map((line) => line && englishKey(line))).size !== also.length) r.error(aat, `${name}: one of its other meanings is there twice.`);
+    else if (also.length && also.every(Boolean)) item.alsoMeans = also;
   }
 
   // The same sentence for the other gender (Obrigado / Obrigada): another sentence, whose gender and whose words they are, said.

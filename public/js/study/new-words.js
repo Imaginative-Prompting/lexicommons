@@ -680,6 +680,8 @@ export function heardChoices(item, { units = new Set(), played = new Set(), coun
   const lesson = lessonOf.get(item.id);
   const heard = new Set(item.words.map(([text]) => bare(text)));
   const right = plainEnglish(item.means);
+  // What it can mean as well (its pack's alsoMeans) is no wrong choice either, nor a sentence that can mean what this one says.
+  const rights = new Set([right, ...(item.alsoMeans ?? []).map(plainEnglish)]);
   const found = [];
   for (const other of ITEMS) {
     if (other.id === item.id) continue;
@@ -690,7 +692,7 @@ export function heardChoices(item, { units = new Set(), played = new Set(), coun
       if (!lemmas.length && !chunks.length) continue;
       if (!lemmas.every((lemma) => units.has(`w:${lemma}`)) || !chunks.every((chunk) => units.has(`c:${chunk}`))) continue;
     }
-    if (plainEnglish(other.means) === right || isNotFirst(other) || lemmasOf(other).some((lemma) => heavy.has(lemma))) continue;
+    if (rights.has(plainEnglish(other.means)) || (other.alsoMeans ?? []).some((line) => rights.has(plainEnglish(line))) || isNotFirst(other) || lemmasOf(other).some((lemma) => heavy.has(lemma))) continue;
     const shared = other.words.filter(([text]) => heard.has(bare(text))).length;
     found.push({ other, key: [-shared, same ? 0 : 1, Math.abs(other.words.length - item.words.length), seededOrder(`${item.id}:${other.id}`)] });
   }
